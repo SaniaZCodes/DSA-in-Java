@@ -1,0 +1,61 @@
+package Stack;
+
+public class ArrayStack<T>
+{
+    int top=-1;
+    T[] arr= (T[]) new Object[10]; 
+    
+    public boolean isEmpty()
+    {
+        return(top<=-1);
+    }
+    
+    public boolean isFull()
+    {
+        return (top>=(arr.length-1));
+    }
+    
+    
+    public void push(T value)
+    {
+        if(isFull())
+        {
+            System.out.println("Stack Overload");
+        }
+        else
+        {
+            arr[++top]=value;
+        }
+    }
+    
+    public T pop()
+    {
+        if(isEmpty())
+        {
+            System.out.println("Stack underflow");
+            return null;
+        }
+        else
+        {
+            return arr[top--];
+        }
+    }
+    
+    public T peek()
+    {
+        if(isEmpty())
+        {
+            return null;
+        }
+        else
+        {
+            return arr[top];
+        }
+    }
+    
+    
+    public int size()
+    {
+        return (top+1);
+    }
+}
