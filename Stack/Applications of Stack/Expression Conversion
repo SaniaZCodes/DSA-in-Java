@@ -1,0 +1,174 @@
+package ApplicationOfStack;
+
+import java.util.Stack;
+
+public class ExpressionConversion 
+{
+
+    // 1. Priority Logic
+    public static int getPower(char ch) 
+    {
+        if (ch == '+' || ch == '-') 
+        {
+            return 1;
+        }
+        if (ch == '*' || ch == '/') 
+        {
+            return 2;
+        }
+        if (ch == '^') 
+        {
+            return 3;
+        }
+        return -1;
+    }
+
+    // 2. Math Logic (From your notes)
+    public static double calculate(double op1, char operator, double op2) 
+    {
+        switch (operator) 
+        {
+            case '+': 
+                return op1 + op2;
+            case '-': 
+                return op1 - op2;
+            case '*': 
+                return op1 * op2;
+            case '/': 
+                return op1 / op2;
+            case '^': 
+                return Math.pow(op1, op2);
+            default: 
+                return 0;
+        }
+    }
+
+    // --- CONVERSION METHODS ---
+
+    public static String infixToPostfix(String infix) 
+    {
+        String result = "";
+        Stack<Character> stack = new Stack<>();
+        for (char c : infix.toCharArray()) 
+        {
+            if (c == ' ') 
+            {
+                continue;
+            }
+            if (Character.isLetterOrDigit(c)) 
+            {
+                result += c + " ";
+            } 
+            else if (c == '(') 
+            {
+                stack.push(c);
+            } 
+            else if (c == ')') 
+            {
+                while (!stack.isEmpty() && stack.peek() != '(') 
+                {
+                    result += stack.pop() + " ";
+                }
+                stack.pop();
+            } 
+            else 
+            {
+                while (!stack.isEmpty() && getPower(c) <= getPower(stack.peek())) 
+                {
+                    result += stack.pop() + " ";
+                }
+                stack.push(c);
+            }
+        }
+        
+        while (!stack.isEmpty()) 
+        {
+            result += stack.pop() + " ";
+        }
+        return result.trim();
+    }
+
+    public static String infixToPrefix(String ex) 
+    {
+        String reversed = ""; // Manual reverse with swap
+        for (int i = ex.length() - 1; i >= 0; i--) 
+        {
+            char c = ex.charAt(i);
+            if (c == '(') 
+            {
+                reversed += ')';
+            }
+            else if (c == ')') 
+            {
+                reversed += '(';
+            }
+            else 
+            {
+                reversed += c;
+            }
+        }
+        String postfix = infixToPostfix(reversed);
+        String[] parts = postfix.split(" ");
+        String finalPrefix = "";
+        for (int i = parts.length - 1; i >= 0; i--) 
+        {
+            finalPrefix += parts[i] + " ";
+        }
+        return finalPrefix.trim();
+    }
+
+    // --- EVALUATION METHODS ---
+
+    public static double evaluatePostfix(String exp) 
+    {
+        Stack<Double> st = new Stack<>();
+        String[] tokens = exp.split(" ");
+        for (String s : tokens) 
+        {
+            if (Character.isDigit(s.charAt(0))) 
+            {
+                st.push(Double.parseDouble(s));
+            } 
+            else 
+            {
+                double op2 = st.pop(); // Right
+                double op1 = st.pop(); // Left
+                st.push(calculate(op1, s.charAt(0), op2));
+            }
+        }
+        return st.pop();
+    }
+
+    public static double evaluatePrefix(String exp) 
+    {
+        Stack<Double> st = new Stack<>();
+        String[] tokens = exp.split(" ");
+        // Scan Right to Left for Prefix Evaluation
+        for (int i = tokens.length - 1; i >= 0; i--) 
+        {
+            String s = tokens[i];
+            if (Character.isDigit(s.charAt(0))) 
+            {
+                st.push(Double.parseDouble(s));
+            } 
+            else 
+            {
+                double op1 = st.pop(); // For Prefix, 1st pop is Left
+                double op2 = st.pop(); // 2nd pop is Right
+                st.push(calculate(op1, s.charAt(0), op2));
+            }
+        }
+        return st.pop();
+    }
+
+    public static void main(String[] args) 
+    {
+        String input = "10 + ( 2 * 3 )";
+        
+        String post = infixToPostfix(input);
+        String pre = infixToPrefix(input);
+
+        System.out.println("Postfix: " + post + " | Result: " + evaluatePostfix(post));
+        System.out.println("Prefix: " + pre + " | Result: " + evaluatePrefix(pre));
+    }
+}
